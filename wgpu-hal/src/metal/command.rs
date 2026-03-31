@@ -1076,9 +1076,22 @@ impl crate::CommandEncoder for super::CommandEncoder {
                 group,
             );
             self.update_bind_group_state(
+                Encoder::Fragment(&encoder),
+                // fs after vs
+                group.counters.vs.clone(),
+                bg_info,
+                dynamic_offsets,
+                group_index,
+                group,
+            );
+            self.update_bind_group_state(
                 Encoder::Task(&encoder),
-                // All zeros, as ts comes first
-                super::ResourceData::default(),
+                // ts after vs and fs
+                super::ResourceData {
+                    buffers: group.counters.vs.buffers + group.counters.fs.buffers,
+                    textures: group.counters.vs.textures + group.counters.fs.textures,
+                    samplers: group.counters.vs.samplers + group.counters.fs.textures,
+                },
                 bg_info,
                 dynamic_offsets,
                 group_index,
@@ -1086,24 +1099,17 @@ impl crate::CommandEncoder for super::CommandEncoder {
             );
             self.update_bind_group_state(
                 Encoder::Mesh(&encoder),
-                group.counters.ts.clone(),
-                bg_info,
-                dynamic_offsets,
-                group_index,
-                group,
-            );
-            self.update_bind_group_state(
-                Encoder::Fragment(&encoder),
+                // ms after vs, fs, and ts
                 super::ResourceData {
                     buffers: group.counters.vs.buffers
-                        + group.counters.ts.buffers
-                        + group.counters.ms.buffers,
+                        + group.counters.fs.buffers
+                        + group.counters.ts.buffers,
                     textures: group.counters.vs.textures
-                        + group.counters.ts.textures
-                        + group.counters.ms.textures,
+                        + group.counters.fs.textures
+                        + group.counters.ts.textures,
                     samplers: group.counters.vs.samplers
-                        + group.counters.ts.samplers
-                        + group.counters.ms.samplers,
+                        + group.counters.fs.samplers
+                        + group.counters.ts.samplers,
                 },
                 bg_info,
                 dynamic_offsets,
